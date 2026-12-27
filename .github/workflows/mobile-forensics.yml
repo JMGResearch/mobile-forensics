@@ -2,10 +2,12 @@
 # and full runs of both acquisition scripts against mock device tools (no phone, no network).
 # The Python 3.12 job also runs both scripts with the real MVT (pinned below; MVT needs Python 3.11+);
 # androidqf is a stand-in that copies a synthetic acquisition (tests/mocks/mockdev.py).
-# Runs on pull requests, or by hand (Actions > mobile-forensics > Run workflow).
+# Runs on every push to main, on pull requests, or by hand (Actions > mobile-forensics > Run workflow).
 name: mobile-forensics
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

@@ -1,15 +1,12 @@
-# Tests for Scripts/Mobile Forensics (Linux): analyzer unit tests, bundled YARA rules, shellcheck,
+# Analyzer unit tests, bundled YARA rules, shellcheck,
 # and full runs of both acquisition scripts against mock device tools (no phone, no network).
 # The Python 3.12 job also runs both scripts with the real MVT (pinned below; MVT needs Python 3.11+);
 # androidqf is a stand-in that copies a synthetic acquisition (tests/mocks/mockdev.py).
-# Runs on pull requests that touch that folder, or by hand (Actions > mobile-forensics > Run workflow).
+# Runs on pull requests, or by hand (Actions > mobile-forensics > Run workflow).
 name: mobile-forensics
 
 on:
   pull_request:
-    paths:
-      - "Scripts/Mobile Forensics (Linux)/**"
-      - ".github/workflows/mobile-forensics.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,9 +26,6 @@ jobs:
           - os: ubuntu-24.04
             python: "3.12"
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: "Scripts/Mobile Forensics (Linux)"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

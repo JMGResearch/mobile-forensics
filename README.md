@@ -198,7 +198,7 @@ Used by both scripts whenever `yara` is installed (`--no-builtin-yara` turns the
 python3 -m unittest discover -s tests -t tests -v
 ```
 
-87 tests: APK internals (binary XML, `resources.arsc` encodings, DEX, signing blocks, DER, zip tricks), IOC loading and matching, Android and iOS analysis of synthetic infected and clean cases (the clean cases must produce no MEDIUM or worse findings, with the bundled IOC sets loaded), CLI behaviour (verify catches tampering and a rewritten manifest, `--fail-on`, baseline/compare, output placement), every YARA rule against positive and negative samples, MVT result reading (alert levels, older MVT output, runs that stopped), `shellcheck`, full runs of both scripts against mock device tools (`tests/mocks/mockdev.py` answers like `adb`, androidqf, libimobiledevice, `pymobiledevice3` and MVT), and the same runs with the real MVT. Test data is generated in Python at run time (`tests/fixtures.py`); no malware and no data from anyone's phone is stored in the repository. `yara` and `shellcheck` tests are skipped when the tools are missing. The GitHub workflow `.github/workflows/mobile-forensics.yml` runs the suite on Python 3.8 and 3.12 for pull requests that touch this folder, or by hand; the 3.12 job installs the real MVT first.
+87 tests: APK internals (binary XML, `resources.arsc` encodings, DEX, signing blocks, DER, zip tricks), IOC loading and matching, Android and iOS analysis of synthetic infected and clean cases (the clean cases must produce no MEDIUM or worse findings, with the bundled IOC sets loaded), CLI behaviour (verify catches tampering and a rewritten manifest, `--fail-on`, baseline/compare, output placement), every YARA rule against positive and negative samples, MVT result reading (alert levels, older MVT output, runs that stopped), `shellcheck`, full runs of both scripts against mock device tools (`tests/mocks/mockdev.py` answers like `adb`, androidqf, libimobiledevice, `pymobiledevice3` and MVT), and the same runs with the real MVT. Test data is generated in Python at run time (`tests/fixtures.py`); no malware and no data from anyone's phone is stored in the repository. `yara` and `shellcheck` tests are skipped when the tools are missing. The GitHub workflow `.github/workflows/mobile-forensics.yml` runs the suite on Python 3.8 and 3.12 for pull requests, or by hand; the 3.12 job installs the real MVT first.
 
 **Real MVT** (`RealMvtTests` in `tests/test_scripts.py`). Both scripts run with the real `mvt-android` and `mvt-ios` against synthetic data built to MVT's formats: an `adb backup` file holding an SMS, a bugreport, an androidqf acquisition (packages, processes, properties, settings, backup) and an iOS backup (`Manifest.db`, `Info.plist`, SMS database, Safari local storage, a configuration profile). The tests check that MVT itself flags each planted indicator (C2 domain in an SMS, RAT package, `frida-server` process, profile UUID, a domain in a backup file path), that it flags nothing in the clean case, and that the analyzer keeps MVT's indicator matches apart from its heuristics. MVT runs offline (`MVT_NETWORK_ACCESS_ALLOWED=false`) with temporary data and config folders. The tests use `mvt-android` and `mvt-ios` from `MFA_REAL_MVT_BIN` or PATH and are skipped when they are missing; `MFA_REQUIRE_REAL_MVT=1` turns the skip into a failure (MVT needs Python 3.11+):
 
@@ -316,6 +316,17 @@ cases/
 - `adb backup` is deprecated and many apps opt out of it.
 - `adb` shell access cannot see inside app sandboxes, other user profiles or firmware-level implants.
 - Settings and property dumps are only meaningful when compared against a known-clean device on the same firmware build.
+
+## Disclaimer
+
+**Authorized & Defensive Use Only**
+The scripts, Indicators of Compromise (IOCs), threat models, and research materials in this repository are provided strictly for **educational, research, defensive security, and authorized incident response/testing purposes**. Do not run these scripts or apply these materials against any system, network, or data without explicit prior authorization from the owner.
+
+**IOCs & Threat Intelligence Accuracy**
+IOCs (such as IP addresses, domains, URLs, and file hashes) and threat intelligence are provided for informational and defensive tracking purposes only. Because threat infrastructure changes rapidly, legitimate services may be compromised or reassigned over time. **Always verify and validate IOCs in your own environment** before using them for automated blocking, alerting, or incident response to avoid false positives or service disruptions.
+
+**No Warranty & Limitation of Liability**
+All content and code are provided **"as-is"** without any express or implied warranties. The author makes no guarantees regarding the accuracy, completeness, or safety of the materials and assumes no liability for any damages, service outages, data loss, false positives, or unlawful actions resulting from the use or misuse of this repository. You are solely responsible for complying with all applicable local, state, federal, and international laws.
 
 ## License
 

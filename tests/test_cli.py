@@ -1,6 +1,8 @@
 """CLI behaviour: verify, compare, baseline, --fail-on, output placement, CSV and report safety."""
 import csv
+import hashlib
 import os
+import subprocess
 
 import helpers
 import fixtures as F
@@ -8,6 +10,15 @@ from mfa import util
 
 
 class VerifyTests(helpers.TempCase):
+    def list_too(self, case, line):
+        """Add a line to the list and make the anchor fit, like someone who wants the case to look untouched."""
+        with open(os.path.join(case, "SHA256SUMS"), "a") as fh:
+            fh.write(line + "\n")
+        with open(os.path.join(case, "SHA256SUMS"), "rb") as fh:
+            digest = hashlib.sha256(fh.read()).hexdigest()
+        with open(case + ".manifest.sha256", "w") as fh:
+            fh.write(digest + "\n")
+
     def test_ok_then_tampered(self):
         case = F.make_android_case(self.tmp, infected=False, name="case with space")
         F.finalize_case(case)
@@ -42,6 +53,48 @@ class VerifyTests(helpers.TempCase):
             fh.write("x")
         rc, out, _ = helpers.run_cli("verify", case, "--quiet")
         self.assertIn("late.txt", out)
+
+    def test_what_a_link_leads_to_is_not_in_the_case(self):
+        outside = os.path.join(self.tmp, "outside")
+        os.mkdir(outside)
+        with open(os.path.join(outside, "x.txt"), "w") as fh:
+            fh.write("not in the case")
+        line = hashlib.sha256(b"not in the case").hexdigest() + "  ./"
+        for name, target, listed in (("link_to_folder", outside, "extra/x.txt"), ("link_to_file", os.path.join(outside, "x.txt"), "extra")):
+            case = F.make_android_case(self.tmp, infected=False, name=name)
+            F.finalize_case(case)
+            os.symlink(target, os.path.join(case, "extra"))
+            rc, out, _ = helpers.run_cli("verify", case, "--quiet")     # not in the list: it is mentioned
+            self.assertEqual(rc, 0, out)
+            self.assertIn("unlisted: extra", out)
+            self.list_too(case, line + listed)
+            rc, out, _ = helpers.run_cli("verify", case, "--quiet")
+            self.assertEqual(rc, 1, out)
+            self.assertIn("goes through a symbolic link, so the file is not in the case: " + listed, out)
+        case = F.make_android_case(self.tmp, infected=False, name="link_to_list")
+        F.finalize_case(case)
+        os.rename(os.path.join(case, "SHA256SUMS"), os.path.join(outside, "list"))
+        os.symlink(os.path.join(outside, "list"), os.path.join(case, "SHA256SUMS"))
+        rc, out, _ = helpers.run_cli("verify", case, "--quiet")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("SHA256SUMS is a symbolic link", out)
+
+    def test_names_that_sha256sum_escapes(self):
+        """sha256sum puts a backslash in front of the line if a name contains a backslash or a line break."""
+        case = F.make_android_case(self.tmp, infected=False, name="names")
+        for name in ("back\\slash.txt", "line\nbreak.txt"):
+            with open(os.path.join(case, name), "w") as fh:
+                fh.write(name)
+        # the same command as in the acquisition scripts
+        subprocess.run("find . -type f ! -path ./SHA256SUMS -print0 | xargs -0 -r sha256sum | LC_ALL=C sort -k2 >SHA256SUMS",
+                       shell=True, cwd=case, check=True)
+        self.list_too(case, "")
+        rc, out, _ = helpers.run_cli("verify", case, "--quiet")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("not listed: 0", out)
+        with open(os.path.join(case, "back\\slash.txt"), "a") as fh:
+            fh.write("x")
+        self.assertEqual(helpers.run_cli("verify", case, "--quiet")[0], 1)
 
 
 class AnalyzeCliTests(helpers.TempCase):

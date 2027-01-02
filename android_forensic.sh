@@ -28,7 +28,7 @@
 set -uo pipefail
 umask 077
 
-SCRIPT_VERSION="2.0.0"
+SCRIPT_VERSION="2.0.1"
 
 # ----------------------------------------------------------------- defaults
 CASE_ID=""

@@ -136,7 +136,7 @@ class ScriptRuns(helpers.TempCase):
         self.assertIn("VERDICT:", findings)
         with open(os.path.join(case, "case_info.txt"), encoding="utf-8") as fh:
             info = fh.read()
-        self.assertIn("script_version: 2.0.0", info)
+        self.assertIn("script_version: 2.0.1", info)
         self.assertIn("analyzer:       forensic_analyzer", info)
         return helpers.load_result(os.path.join(case, "analysis"))
 

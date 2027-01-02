@@ -666,7 +666,7 @@ def make_android_case(root: str, infected: bool = True, name: str = "") -> str:
     case = os.path.join(root, name or ("android_infected" if infected else "android_clean"))
     os.makedirs(case, exist_ok=True)
     w = lambda rel, data: _w(case, rel, data)  # noqa: E731
-    w("case_info.txt", "script_version: 2.0.0\nhost_utc:       %s\nhost_tz:        UTC (+0000)\nexaminer:       test\n"
+    w("case_info.txt", "script_version: 2.0.1\nhost_utc:       %s\nhost_tz:        UTC (+0000)\nexaminer:       test\n"
                        "case:           %s\noptions:        apks=3p sdcard=none vt=0 offline=1 qf_fast=0\n"
                        "device_serial:  TEST0001\n" % (ACQ, os.path.basename(case)))
     props = {
@@ -877,7 +877,7 @@ def make_ios_case(root: str, infected: bool = True, name: str = "") -> str:
     os.makedirs(case, exist_ok=True)
     w = lambda rel, data: _w(case, rel, data)  # noqa: E731
     udid = "00008110-001234567890801E"
-    w("case_info.txt", "script_version: 2.0.0\nhost_utc:       %s\ncase:           %s\ndevice_udid:    %s\n" % (ACQ, os.path.basename(case), udid))
+    w("case_info.txt", "script_version: 2.0.1\nhost_utc:       %s\ncase:           %s\ndevice_udid:    %s\n" % (ACQ, os.path.basename(case), udid))
     info = {"ProductType": "iPhone14,5", "ProductVersion": "17.6.1" if not infected else "16.3", "BuildVersion": "21G93",
             "DeviceName": "Test iPhone", "TimeZone": "America/New_York", "SerialNumber": "F00TEST", "ActivationState": "Activated",
             "PasswordProtected": "true" if not infected else "false", "UniqueDeviceID": udid}
